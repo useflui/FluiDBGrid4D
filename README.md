@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/FLUI-logo.png" alt="FLUI DBGrid 4D Logo" width="280">
+</p>
+
 <h1 align="center">FluiDBGrid4D</h1>
 
 <p align="center">
@@ -60,7 +64,7 @@
 | `HeaderHeight` | `Integer` | `42` | Altura em pixels da linha de cabeçalho das colunas. |
 | `HeaderColor` | `TColor` | `$00FAFAFA` | Cor de fundo padrão do cabeçalho. |
 | `HeaderHoverColor` | `TColor` | `$00F5F4F4` | Cor de fundo aplicada à coluna do cabeçalho ao passar o mouse. |
-| `HeaderFont` | `TFont` | `Segoe UI, 9, Bold` | Fonte e cor do texto do cabeçalho. |
+| `HeaderFont` | `TFont` | `Google Sans, 9, Bold` | Fonte e cor do texto do cabeçalho. |
 | `HeaderBottomBorderColor` | `TColor` | `$00E7E4E4` | Cor da linha divisória inferior do cabeçalho. |
 
 ---
@@ -182,15 +186,16 @@ end;
 
 ## 🖥️ Projeto Demo
 
-O repositório inclui um projeto de demonstração interativo standalone dentro da pasta [`demo/`](demo/) utilizando `TClientDataSet` + `MidasLib` (sem dependência de DLLs externas):
+O repositório inclui um projeto de demonstração interativo standalone dentro da pasta [`demo/`](demo/) no padrão visual oficial FLUI (barra lateral `Configurações | Props` com logo FLUI e fonte **Google Sans**, painel de pré-visualização ao vivo em `#F8F8F8` e dataset `TClientDataSet` + `MidasLib` sem DLLs externas):
 
 - 15 registros simulados com código, cliente, e-mail, plano, status, valor monetário, vencimento e flag booleana `Ativo`.
-- Alternância instantânea entre **Tema Claro** e **Tema Escuro**.
+- Alternância instantânea entre **Tema Claro (`gtLight`)**, **Tema Escuro (`gtDark`)** e cores personalizadas (`gtCustom`) via `TColorBox`.
+- Controles ao vivo de arredondamento, espessura da borda, altura do cabeçalho, altura das linhas e margem interna horizontal.
 - **Status Badge Pills** coloridos adaptados automaticamente ao tema atual.
 - **Checkboxes GDI+ clicáveis** na coluna `Ativo` (clique com mouse ou pressione `Espaço`).
 - **Ordenação funcional** clicando em qualquer cabeçalho de coluna (crescente/decrescente com chevron GDI+).
-- **Filtro em tempo real** com demonstração automática do **Empty State** quando nenhum registro corresponde à busca.
-- Controles rápidos para alternar **Zebra Striping**, **Linhas Verticais**, **Hover na Linha** e **Barra Ativa (3px)**.
+- **Filtro em tempo real** e botão **Testar Vazio** com texto customizável de **Empty State** (`EmptyText`).
+- Controles rápidos para alternar **Zebra Striping**, **Linhas Horizontais/Verticais**, **Hover na Linha**, **Ordenação** e **Barra Ativa (3px)**.
 
 Para compilar via linha de comando (Delphi 10.3 Rio):
 
