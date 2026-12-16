@@ -1,4 +1,4 @@
-unit FluiDBGrid4D;
+﻿unit FluiDBGrid4D;
 
 interface
 
@@ -395,12 +395,12 @@ begin
     dgConfirmDelete, dgCancelOnExit, dgTitleClick, dgTitleHotTrack];
 
   // Typography
-  Font.Name := 'Segoe UI';
+  Font.Name := 'Google Sans';
   Font.Size := 9;
   Font.Style := [];
 
   FHeaderFont := TFont.Create;
-  FHeaderFont.Name := 'Segoe UI';
+  FHeaderFont.Name := 'Google Sans';
   FHeaderFont.Size := 9;
   FHeaderFont.Style := [fsBold];
   FHeaderFont.OnChange := HeaderFontChanged;
