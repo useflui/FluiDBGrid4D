@@ -1,4 +1,4 @@
-unit UFormDemo;
+﻿unit UFormDemo;
 
 interface
 
@@ -15,7 +15,9 @@ uses
   Vcl.Dialogs,
   Vcl.StdCtrls,
   Vcl.ExtCtrls,
+  Vcl.ComCtrls,
   Vcl.DBGrids,
+  Vcl.Imaging.pngimage,
   Data.DB,
   Datasnap.DBClient,
   MidasLib,
@@ -23,43 +25,96 @@ uses
 
 type
   TFormDemo = class(TForm)
-    pnlHeader: TPanel;
-    lblTitle: TLabel;
-    lblSubtitle: TLabel;
-    pnlToolbar: TPanel;
-    lblSearch: TLabel;
-    edtSearch: TEdit;
-    btnClearSearch: TButton;
-    btnToggleTheme: TButton;
+    imgFlui: TImage;
+    lbTitleSettings: TLabel;
+    ScrollBox1: TScrollBox;
+    gbThemeFrame: TGroupBox;
+    lblTheme: TLabel;
+    lbRounding: TLabel;
+    lbBorderWidth: TLabel;
+    cbbTheme: TComboBox;
+    tbarRounding: TTrackBar;
+    tbarBorderWidth: TTrackBar;
+    gbMetrics: TGroupBox;
+    lbHeaderHeight: TLabel;
+    lbRowHeight: TLabel;
+    lbCellPaddingX: TLabel;
+    tbarHeaderHeight: TTrackBar;
+    tbarRowHeight: TTrackBar;
+    tbarCellPaddingX: TTrackBar;
+    gbColors: TGroupBox;
+    lblBorderColor: TLabel;
+    lblHeaderColor: TLabel;
+    lblSelectedColor: TLabel;
+    lblActiveBarColor: TLabel;
+    cbBorderColor: TColorBox;
+    cbHeaderColor: TColorBox;
+    cbSelectedColor: TColorBox;
+    cbActiveBarColor: TColorBox;
+    gbFeatures: TGroupBox;
     chkZebra: TCheckBox;
+    chkHorzLines: TCheckBox;
     chkVertLines: TCheckBox;
     chkHover: TCheckBox;
     chkActiveBar: TCheckBox;
+    chkSortable: TCheckBox;
+    chkBoolCheck: TCheckBox;
+    gbFilterEmpty: TGroupBox;
+    lblSearch: TLabel;
+    lblEmptyText: TLabel;
+    edtSearch: TEdit;
+    btnClearSearch: TButton;
+    btnTestEmpty: TButton;
+    edtEmptyText: TEdit;
+    pnlPreviewContainer: TPanel;
+    pnlPreviewTop: TPanel;
+    lblPreviewTitle: TLabel;
+    lblPreviewSubtitle: TLabel;
+    btnQuickTheme: TButton;
     pnlGridHost: TPanel;
     pnlFooter: TPanel;
     lblStatus: TLabel;
     lblSortInfo: TLabel;
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
-    procedure edtSearchChange(Sender: TObject);
-    procedure btnClearSearchClick(Sender: TObject);
-    procedure btnToggleThemeClick(Sender: TObject);
+    procedure cbbThemeChange(Sender: TObject);
+    procedure tbarRoundingChange(Sender: TObject);
+    procedure tbarBorderWidthChange(Sender: TObject);
+    procedure tbarHeaderHeightChange(Sender: TObject);
+    procedure tbarRowHeightChange(Sender: TObject);
+    procedure tbarCellPaddingXChange(Sender: TObject);
+    procedure ColorConfigChange(Sender: TObject);
     procedure chkZebraClick(Sender: TObject);
+    procedure chkHorzLinesClick(Sender: TObject);
     procedure chkVertLinesClick(Sender: TObject);
     procedure chkHoverClick(Sender: TObject);
     procedure chkActiveBarClick(Sender: TObject);
+    procedure chkSortableClick(Sender: TObject);
+    procedure chkBoolCheckClick(Sender: TObject);
+    procedure edtSearchChange(Sender: TObject);
+    procedure btnClearSearchClick(Sender: TObject);
+    procedure btnTestEmptyClick(Sender: TObject);
+    procedure edtEmptyTextChange(Sender: TObject);
+    procedure btnQuickThemeClick(Sender: TObject);
   private
     FGrid: TFluiDBGrid;
     FDataSet: TClientDataSet;
     FDataSource: TDataSource;
     FSearchTerm: string;
+    FFontRegisteredPath: string;
+    FSyncingUI: Boolean;
 
+    procedure RegisterPrivateGoogleSans;
+    procedure UnregisterPrivateGoogleSans;
+    procedure LoadFluiLogo;
     procedure CreateSampleDataSet;
     procedure PopulateRecords;
     procedure ConfigureGridColumns;
-    procedure ApplyFormTheme(ADark: Boolean);
+    procedure SyncColorBoxesFromGrid;
+    procedure ApplyPreviewTheme(ADark: Boolean);
     procedure UpdateFooterStatus;
     procedure ApplySort(const AFieldName: string; AAscending: Boolean);
+    function GetSortDisplayLabel(const AFieldName: string): string;
 
     procedure DataSetFilterRecord(DataSet: TDataSet; var Accept: Boolean);
     procedure DataSetAfterScroll(DataSet: TDataSet);
@@ -79,16 +134,17 @@ implementation
 {$R *.dfm}
 
 const
-  // Form Light / Dark surfaces (BGR $00BBGGRR)
-  cFormLightBg        = $00FAFAFA; // Zinc-50
-  cFormLightCard      = clWhite;
-  cFormLightText      = $001B1818; // Zinc-900
-  cFormLightMuted     = $007A7171; // Zinc-500
+  cGoogleSansFileName = 'GoogleSans-VariableFont_GRAD,opsz,wght.ttf';
+  cFluiLogoFileName   = 'FLUI-logo.png';
 
-  cFormDarkBg         = $00121010; // Zinc-950
-  cFormDarkCard       = $001B1818; // Zinc-900
-  cFormDarkText       = $00F5F4F4; // Zinc-100
-  cFormDarkMuted      = $00AAA1A1; // Zinc-400
+  // Preview surfaces (BGR $00BBGGRR)
+  cPreviewLightBg     = $00F8F8F8; // Official FLUI preview background (#F8F8F8)
+  cPreviewLightText   = $001B1818; // Zinc-900 (#18181B)
+  cPreviewLightMuted  = $007A7171; // Zinc-500 (#71717A)
+
+  cPreviewDarkBg      = $00141212; // Zinc-950 (#121214)
+  cPreviewDarkText    = $00F5F4F4; // Zinc-100 (#F4F4F5)
+  cPreviewDarkMuted   = $00AAA1A1; // Zinc-400 (#A1A1AA)
 
   // Status Badge Palettes (BGR $00BBGGRR)
   cBadgePagoLightBg   = $00E5FAD1; // Emerald-100 (#D1FAE5)
@@ -117,13 +173,100 @@ const
   cPlanEntDarkBg      = $006E2E1E; // Blue-900    (#1E2E6E)
   cPlanEntDarkFg      = $00FDC593; // Blue-300    (#93C5FD)
 
+procedure TFormDemo.RegisterPrivateGoogleSans;
+var
+  BaseDir: string;
+  Candidates: array[0..3] of string;
+  I: Integer;
+  FullPath: string;
+begin
+  FFontRegisteredPath := '';
+  BaseDir := ExtractFilePath(ParamStr(0));
+  Candidates[0] := ExpandFileName(BaseDir + '..\..\..\fonts-style\' + cGoogleSansFileName);
+  Candidates[1] := ExpandFileName(BaseDir + '..\..\fonts-style\' + cGoogleSansFileName);
+  Candidates[2] := ExpandFileName(BaseDir + '..\fonts-style\' + cGoogleSansFileName);
+  Candidates[3] := ExpandFileName(BaseDir + 'fonts-style\' + cGoogleSansFileName);
+
+  for I := Low(Candidates) to High(Candidates) do
+  begin
+    FullPath := Candidates[I];
+    if FileExists(FullPath) then
+    begin
+      if AddFontResourceEx(PChar(FullPath), FR_PRIVATE, nil) > 0 then
+        FFontRegisteredPath := FullPath;
+      Exit;
+    end;
+  end;
+end;
+
+procedure TFormDemo.UnregisterPrivateGoogleSans;
+begin
+  if FFontRegisteredPath <> '' then
+  begin
+    RemoveFontResourceEx(PChar(FFontRegisteredPath), FR_PRIVATE, nil);
+    FFontRegisteredPath := '';
+  end;
+end;
+
+procedure TFormDemo.LoadFluiLogo;
+var
+  ResStream: TResourceStream;
+  Png: TPngImage;
+  BaseDir: string;
+  Candidates: array[0..3] of string;
+  I: Integer;
+  FullPath: string;
+begin
+  if FindResource(HInstance, 'FLUI_LOGO', RT_RCDATA) <> 0 then
+  begin
+    ResStream := TResourceStream.Create(HInstance, 'FLUI_LOGO', RT_RCDATA);
+    try
+      Png := TPngImage.Create;
+      try
+        Png.LoadFromStream(ResStream);
+        imgFlui.Picture.Assign(Png);
+        Exit;
+      finally
+        Png.Free;
+      end;
+    finally
+      ResStream.Free;
+    end;
+  end;
+
+  BaseDir := ExtractFilePath(ParamStr(0));
+  Candidates[0] := ExpandFileName(BaseDir + '..\..\..\assets\' + cFluiLogoFileName);
+  Candidates[1] := ExpandFileName(BaseDir + '..\..\assets\' + cFluiLogoFileName);
+  Candidates[2] := ExpandFileName(BaseDir + '..\assets\' + cFluiLogoFileName);
+  Candidates[3] := ExpandFileName(BaseDir + 'assets\' + cFluiLogoFileName);
+
+  for I := Low(Candidates) to High(Candidates) do
+  begin
+    FullPath := Candidates[I];
+    if FileExists(FullPath) then
+    begin
+      imgFlui.Picture.LoadFromFile(FullPath);
+      Exit;
+    end;
+  end;
+end;
+
 procedure TFormDemo.FormCreate(Sender: TObject);
 begin
+  RegisterPrivateGoogleSans;
+  LoadFluiLogo;
+
   DoubleBuffered := True;
-  pnlHeader.DoubleBuffered := True;
-  pnlToolbar.DoubleBuffered := True;
+  ScrollBox1.DoubleBuffered := True;
+  pnlPreviewContainer.DoubleBuffered := True;
+  pnlPreviewTop.DoubleBuffered := True;
   pnlGridHost.DoubleBuffered := True;
   pnlFooter.DoubleBuffered := True;
+
+  Font.Name := 'Google Sans';
+  lbTitleSettings.Font.Name := 'Google Sans';
+  lblPreviewTitle.Font.Name := 'Google Sans';
+  lblPreviewSubtitle.Font.Name := 'Google Sans';
 
   CreateSampleDataSet;
   PopulateRecords;
@@ -134,8 +277,11 @@ begin
   FGrid := TFluiDBGrid.Create(Self);
   FGrid.Parent := pnlGridHost;
   FGrid.Align := alClient;
+  FGrid.Font.Name := 'Google Sans';
+  FGrid.HeaderFont.Name := 'Google Sans';
   FGrid.Theme := gtLight;
   FGrid.Rounding := 10;
+  FGrid.BorderWidth := 1;
   FGrid.HeaderHeight := 44;
   FGrid.RowHeight := 42;
   FGrid.CellPaddingX := 14;
@@ -144,8 +290,9 @@ begin
   FGrid.ZebraStriping := False;
   FGrid.HoverRowEnabled := True;
   FGrid.ShowActiveBar := True;
+  FGrid.Sortable := True;
   FGrid.DrawBooleanAsCheckBox := True;
-  FGrid.EmptyText := 'Nenhum registro encontrado para o filtro informado';
+  FGrid.EmptyText := edtEmptyText.Text;
   FGrid.OnColumnSort := GridColumnSort;
   FGrid.OnGetCellBadge := GridGetCellBadge;
   FGrid.DataSource := FDataSource;
@@ -156,7 +303,8 @@ begin
   FGrid.SortAscending := True;
   ApplySort('Codigo', True);
 
-  ApplyFormTheme(False);
+  ApplyPreviewTheme(False);
+  SyncColorBoxesFromGrid;
   UpdateFooterStatus;
 end;
 
@@ -164,6 +312,7 @@ procedure TFormDemo.FormDestroy(Sender: TObject);
 begin
   if Assigned(FDataSet) then
     FDataSet.AfterScroll := nil;
+  UnregisterPrivateGoogleSans;
 end;
 
 procedure TFormDemo.CreateSampleDataSet;
@@ -212,21 +361,21 @@ procedure TFormDemo.PopulateRecords;
 begin
   FDataSet.DisableControls;
   try
-    AddRow(1001, 'Ana Beatriz Costa',      'ana.costa@acmesoft.com.br',     'Enterprise', 'Pago',      1890.00,  12, True);
-    AddRow(1002, 'Bruno Henrique Silva',   'bruno@nordestetech.io',         'Pro',        'Pendente',   490.00,   3, True);
-    AddRow(1003, 'Camila Ferreira Rocha',  'camila.rocha@vanguard.com.br',  'Enterprise', 'Pago',      2450.00,  18, True);
-    AddRow(1004, 'Diego Almeida Santos',   'diego@solucoeserp.com.br',      'Starter',    'Atrasado',   149.90,  -5, False);
-    AddRow(1005, 'Eduarda Lima Mendes',    'eduarda@nuvemdigital.com',      'Pro',        'Pago',       590.00,  22, True);
-    AddRow(1006, 'Felipe Oliveira Nunes',  'felipe@atlaslog.com.br',        'Enterprise', 'Pago',      3120.00,  27, True);
-    AddRow(1007, 'Gabriela Souza Martins', 'gabriela@atelierweb.com.br',    'Starter',    'Cancelado',  129.00, -14, False);
-    AddRow(1008, 'Henrique Duarte Pinto',  'henrique@fintechbr.com.br',     'Enterprise', 'Pendente',  2150.00,   1, True);
-    AddRow(1009, 'Isabela Carvalho Dias',  'isabela@pulsecloud.io',         'Pro',        'Pago',       640.00,  15, True);
-    AddRow(1010, 'Joao Pedro Ribeiro',     'joao.pedro@delphihub.dev',      'Enterprise', 'Pago',      2980.00,  25, True);
-    AddRow(1011, 'Karina Teixeira Gomes',  'karina@medicareplus.com.br',    'Pro',        'Atrasado',   520.00,  -9, False);
-    AddRow(1012, 'Lucas Nogueira Barros',  'lucas@agrosystem.com.br',       'Starter',    'Pago',       189.90,  11, True);
-    AddRow(1013, 'Mariana Castro Vieira',  'mariana@studioforma.com.br',    'Pro',        'Pendente',   490.00,   4, True);
-    AddRow(1014, 'Nicolas Azevedo Freitas','nicolas@quantumpay.com.br',     'Enterprise', 'Pago',      3490.00,  30, True);
-    AddRow(1015, 'Olivia Moura Cardoso',   'olivia@horizontebank.com.br',   'Starter',    'Cancelado',  149.90, -21, False);
+    AddRow(1001, 'Ana Beatriz Costa',       'ana.costa@acmesoft.com.br',     'Enterprise', 'Pago',      1890.00,  12, True);
+    AddRow(1002, 'Bruno Henrique Silva',    'bruno@nordestetech.io',         'Pro',        'Pendente',   490.00,   3, True);
+    AddRow(1003, 'Camila Ferreira Rocha',   'camila.rocha@vanguard.com.br',  'Enterprise', 'Pago',      2450.00,  18, True);
+    AddRow(1004, 'Diego Almeida Santos',    'diego@solucoeserp.com.br',      'Starter',    'Atrasado',   149.90,  -5, False);
+    AddRow(1005, 'Eduarda Lima Mendes',     'eduarda@nuvemdigital.com',      'Pro',        'Pago',       590.00,  22, True);
+    AddRow(1006, 'Felipe Oliveira Nunes',   'felipe@atlaslog.com.br',        'Enterprise', 'Pago',      3120.00,  27, True);
+    AddRow(1007, 'Gabriela Souza Martins',  'gabriela@atelierweb.com.br',    'Starter',    'Cancelado',  129.00, -14, False);
+    AddRow(1008, 'Henrique Duarte Pinto',   'henrique@fintechbr.com.br',     'Enterprise', 'Pendente',  2150.00,   1, True);
+    AddRow(1009, 'Isabela Carvalho Dias',   'isabela@pulsecloud.io',         'Pro',        'Pago',       640.00,  15, True);
+    AddRow(1010, 'João Pedro Ribeiro',      'joao.pedro@delphihub.dev',      'Enterprise', 'Pago',      2980.00,  25, True);
+    AddRow(1011, 'Karina Teixeira Gomes',   'karina@medicareplus.com.br',    'Pro',        'Atrasado',   520.00,  -9, False);
+    AddRow(1012, 'Lucas Nogueira Barros',   'lucas@agrosystem.com.br',       'Starter',    'Pago',       189.90,  11, True);
+    AddRow(1013, 'Mariana Castro Vieira',   'mariana@studioforma.com.br',    'Pro',        'Pendente',   490.00,   4, True);
+    AddRow(1014, 'Nícolas Azevedo Freitas', 'nicolas@quantumpay.com.br',     'Enterprise', 'Pago',      3490.00,  30, True);
+    AddRow(1015, 'Olívia Moura Cardoso',    'olivia@horizontebank.com.br',   'Starter',    'Cancelado',  149.90, -21, False);
     FDataSet.First;
   finally
     FDataSet.EnableControls;
@@ -252,73 +401,75 @@ begin
   FGrid.Columns.BeginUpdate;
   try
     FGrid.Columns.Clear;
-    AddCol('Codigo',     '#',          70,  taCenter);
-    AddCol('Cliente',    'Cliente',    200, taLeftJustify);
-    AddCol('Email',      'E-mail',     220, taLeftJustify);
-    AddCol('Plano',      'Plano',      115, taCenter);
-    AddCol('Status',     'Status',     125, taCenter);
-    AddCol('Valor',      'Valor',      120, taRightJustify);
-    AddCol('Vencimento', 'Vencimento', 110, taCenter);
-    AddCol('Ativo',      'Ativo',       75, taCenter);
+    AddCol('Codigo',     'Código',     78,  taCenter);
+    AddCol('Cliente',    'Cliente',    180, taLeftJustify);
+    AddCol('Email',      'E-mail',     195, taLeftJustify);
+    AddCol('Plano',      'Plano',      105, taCenter);
+    AddCol('Status',     'Status',     112, taCenter);
+    AddCol('Valor',      'Valor',      110, taRightJustify);
+    AddCol('Vencimento', 'Vencimento', 102, taCenter);
+    AddCol('Ativo',      'Ativo',       68, taCenter);
   finally
     FGrid.Columns.EndUpdate;
   end;
 end;
 
-procedure TFormDemo.ApplyFormTheme(ADark: Boolean);
+procedure TFormDemo.SyncColorBoxesFromGrid;
+begin
+  if not Assigned(FGrid) then
+    Exit;
+
+  FSyncingUI := True;
+  try
+    cbbTheme.ItemIndex := Ord(FGrid.Theme);
+    cbBorderColor.Selected := FGrid.BorderColor;
+    cbHeaderColor.Selected := FGrid.HeaderColor;
+    cbSelectedColor.Selected := FGrid.SelectedRowColor;
+    cbActiveBarColor.Selected := FGrid.ActiveBarColor;
+  finally
+    FSyncingUI := False;
+  end;
+end;
+
+procedure TFormDemo.ApplyPreviewTheme(ADark: Boolean);
 begin
   if ADark then
   begin
-    Color := cFormDarkBg;
-    pnlHeader.Color := cFormDarkCard;
-    pnlToolbar.Color := cFormDarkBg;
-    pnlGridHost.Color := cFormDarkBg;
-    pnlFooter.Color := cFormDarkCard;
-
-    lblTitle.Font.Color := cFormDarkText;
-    lblSubtitle.Font.Color := cFormDarkMuted;
-    lblSearch.Font.Color := cFormDarkText;
-    lblStatus.Font.Color := cFormDarkMuted;
-    lblSortInfo.Font.Color := cFormDarkMuted;
-
-    chkZebra.Font.Color := cFormDarkText;
-    chkVertLines.Font.Color := cFormDarkText;
-    chkHover.Font.Color := cFormDarkText;
-    chkActiveBar.Font.Color := cFormDarkText;
-
-    edtSearch.Color := cFormDarkCard;
-    edtSearch.Font.Color := cFormDarkText;
-
-    btnToggleTheme.Caption := 'Tema Claro';
-    FGrid.Theme := gtDark;
+    pnlPreviewContainer.Color := cPreviewDarkBg;
+    pnlPreviewTop.Color := cPreviewDarkBg;
+    pnlGridHost.Color := cPreviewDarkBg;
+    pnlFooter.Color := cPreviewDarkBg;
+    lblPreviewTitle.Font.Color := cPreviewDarkText;
+    lblPreviewSubtitle.Font.Color := cPreviewDarkMuted;
+    lblStatus.Font.Color := cPreviewDarkMuted;
+    lblSortInfo.Font.Color := cPreviewDarkMuted;
+    btnQuickTheme.Caption := 'Tema Claro';
   end
   else
   begin
-    Color := cFormLightBg;
-    pnlHeader.Color := cFormLightCard;
-    pnlToolbar.Color := cFormLightBg;
-    pnlGridHost.Color := cFormLightBg;
-    pnlFooter.Color := cFormLightCard;
-
-    lblTitle.Font.Color := cFormLightText;
-    lblSubtitle.Font.Color := cFormLightMuted;
-    lblSearch.Font.Color := cFormLightText;
-    lblStatus.Font.Color := cFormLightMuted;
-    lblSortInfo.Font.Color := cFormLightMuted;
-
-    chkZebra.Font.Color := cFormLightText;
-    chkVertLines.Font.Color := cFormLightText;
-    chkHover.Font.Color := cFormLightText;
-    chkActiveBar.Font.Color := cFormLightText;
-
-    edtSearch.Color := cFormLightCard;
-    edtSearch.Font.Color := cFormLightText;
-
-    btnToggleTheme.Caption := 'Tema Escuro';
-    FGrid.Theme := gtLight;
+    pnlPreviewContainer.Color := cPreviewLightBg;
+    pnlPreviewTop.Color := cPreviewLightBg;
+    pnlGridHost.Color := cPreviewLightBg;
+    pnlFooter.Color := cPreviewLightBg;
+    lblPreviewTitle.Font.Color := cPreviewLightText;
+    lblPreviewSubtitle.Font.Color := cPreviewLightMuted;
+    lblStatus.Font.Color := cPreviewLightMuted;
+    lblSortInfo.Font.Color := cPreviewLightMuted;
+    btnQuickTheme.Caption := 'Tema Escuro';
   end;
 
-  FGrid.Invalidate;
+  if Assigned(FGrid) then
+    FGrid.Invalidate;
+end;
+
+function TFormDemo.GetSortDisplayLabel(const AFieldName: string): string;
+begin
+  if SameText(AFieldName, 'Codigo') then
+    Result := 'Código'
+  else if SameText(AFieldName, 'Email') then
+    Result := 'E-mail'
+  else
+    Result := AFieldName;
 end;
 
 procedure TFormDemo.UpdateFooterStatus;
@@ -326,9 +477,9 @@ var
   DirText: string;
 begin
   if FDataSet.IsEmpty then
-    lblStatus.Caption := '0 registros exibidos (Empty State ativo)'
+    lblStatus.Caption := '0 registros exibidos (Estado Vazio ativo)'
   else
-    lblStatus.Caption := Format('Exibindo %d registros  |  Selecionado: #%d - %s',
+    lblStatus.Caption := Format('Exibindo %d registros  |  Ativo: #%d - %s',
       [FDataSet.RecordCount,
        FDataSet.FieldByName('Codigo').AsInteger,
        FDataSet.FieldByName('Cliente').AsString]);
@@ -339,10 +490,11 @@ begin
       DirText := 'Crescente'
     else
       DirText := 'Decrescente';
-    lblSortInfo.Caption := Format('Ordenacao: %s (%s)', [FGrid.SortField, DirText]);
+    lblSortInfo.Caption := Format('Ordenação: %s (%s)',
+      [GetSortDisplayLabel(FGrid.SortField), DirText]);
   end
   else
-    lblSortInfo.Caption := 'Ordenacao: Padrao';
+    lblSortInfo.Caption := 'Ordenação: Padrão';
 end;
 
 procedure TFormDemo.ApplySort(const AFieldName: string; AAscending: Boolean);
@@ -494,13 +646,145 @@ begin
   end;
 end;
 
+{ Sidebar & Toolbar Event Handlers }
+
+procedure TFormDemo.cbbThemeChange(Sender: TObject);
+var
+  SelectedTheme: TFluiGridTheme;
+begin
+  if FSyncingUI or (not Assigned(FGrid)) or (cbbTheme.ItemIndex < 0) then
+    Exit;
+
+  SelectedTheme := TFluiGridTheme(cbbTheme.ItemIndex);
+  FGrid.Theme := SelectedTheme;
+  if SelectedTheme <> gtCustom then
+  begin
+    ApplyPreviewTheme(SelectedTheme = gtDark);
+    SyncColorBoxesFromGrid;
+  end;
+end;
+
+procedure TFormDemo.btnQuickThemeClick(Sender: TObject);
+begin
+  if not Assigned(FGrid) then
+    Exit;
+
+  if FGrid.Theme = gtDark then
+  begin
+    FGrid.Theme := gtLight;
+    ApplyPreviewTheme(False);
+  end
+  else
+  begin
+    FGrid.Theme := gtDark;
+    ApplyPreviewTheme(True);
+  end;
+  SyncColorBoxesFromGrid;
+end;
+
+procedure TFormDemo.tbarRoundingChange(Sender: TObject);
+begin
+  lbRounding.Caption := Format('Arredondamento: %dpx', [tbarRounding.Position]);
+  if Assigned(FGrid) then
+    FGrid.Rounding := tbarRounding.Position;
+end;
+
+procedure TFormDemo.tbarBorderWidthChange(Sender: TObject);
+begin
+  lbBorderWidth.Caption := Format('Espessura borda: %dpx', [tbarBorderWidth.Position]);
+  if Assigned(FGrid) then
+    FGrid.BorderWidth := tbarBorderWidth.Position;
+end;
+
+procedure TFormDemo.tbarHeaderHeightChange(Sender: TObject);
+begin
+  lbHeaderHeight.Caption := Format('Cabeçalho: %dpx', [tbarHeaderHeight.Position]);
+  if Assigned(FGrid) then
+    FGrid.HeaderHeight := tbarHeaderHeight.Position;
+end;
+
+procedure TFormDemo.tbarRowHeightChange(Sender: TObject);
+begin
+  lbRowHeight.Caption := Format('Altura linha: %dpx', [tbarRowHeight.Position]);
+  if Assigned(FGrid) then
+    FGrid.RowHeight := tbarRowHeight.Position;
+end;
+
+procedure TFormDemo.tbarCellPaddingXChange(Sender: TObject);
+begin
+  lbCellPaddingX.Caption := Format('Margem X: %dpx', [tbarCellPaddingX.Position]);
+  if Assigned(FGrid) then
+    FGrid.CellPaddingX := tbarCellPaddingX.Position;
+end;
+
+procedure TFormDemo.ColorConfigChange(Sender: TObject);
+begin
+  if FSyncingUI or (not Assigned(FGrid)) then
+    Exit;
+
+  FGrid.BorderColor := cbBorderColor.Selected;
+  FGrid.HeaderColor := cbHeaderColor.Selected;
+  FGrid.SelectedRowColor := cbSelectedColor.Selected;
+  FGrid.ActiveBarColor := cbActiveBarColor.Selected;
+
+  FSyncingUI := True;
+  try
+    cbbTheme.ItemIndex := Ord(FGrid.Theme);
+  finally
+    FSyncingUI := False;
+  end;
+end;
+
+procedure TFormDemo.chkZebraClick(Sender: TObject);
+begin
+  if Assigned(FGrid) then
+    FGrid.ZebraStriping := chkZebra.Checked;
+end;
+
+procedure TFormDemo.chkHorzLinesClick(Sender: TObject);
+begin
+  if Assigned(FGrid) then
+    FGrid.ShowHorizontalLines := chkHorzLines.Checked;
+end;
+
+procedure TFormDemo.chkVertLinesClick(Sender: TObject);
+begin
+  if Assigned(FGrid) then
+    FGrid.ShowVerticalLines := chkVertLines.Checked;
+end;
+
+procedure TFormDemo.chkHoverClick(Sender: TObject);
+begin
+  if Assigned(FGrid) then
+    FGrid.HoverRowEnabled := chkHover.Checked;
+end;
+
+procedure TFormDemo.chkActiveBarClick(Sender: TObject);
+begin
+  if Assigned(FGrid) then
+    FGrid.ShowActiveBar := chkActiveBar.Checked;
+end;
+
+procedure TFormDemo.chkSortableClick(Sender: TObject);
+begin
+  if Assigned(FGrid) then
+    FGrid.Sortable := chkSortable.Checked;
+end;
+
+procedure TFormDemo.chkBoolCheckClick(Sender: TObject);
+begin
+  if Assigned(FGrid) then
+    FGrid.DrawBooleanAsCheckBox := chkBoolCheck.Checked;
+end;
+
 procedure TFormDemo.edtSearchChange(Sender: TObject);
 begin
   FSearchTerm := AnsiLowerCase(Trim(edtSearch.Text));
   FDataSet.Filtered := False;
   FDataSet.Filtered := FSearchTerm <> '';
   UpdateFooterStatus;
-  FGrid.Invalidate;
+  if Assigned(FGrid) then
+    FGrid.Invalidate;
 end;
 
 procedure TFormDemo.btnClearSearchClick(Sender: TObject);
@@ -509,29 +793,15 @@ begin
   edtSearch.SetFocus;
 end;
 
-procedure TFormDemo.btnToggleThemeClick(Sender: TObject);
+procedure TFormDemo.btnTestEmptyClick(Sender: TObject);
 begin
-  ApplyFormTheme(FGrid.Theme <> gtDark);
+  edtSearch.Text := 'zz-sem-resultados';
 end;
 
-procedure TFormDemo.chkZebraClick(Sender: TObject);
+procedure TFormDemo.edtEmptyTextChange(Sender: TObject);
 begin
-  FGrid.ZebraStriping := chkZebra.Checked;
-end;
-
-procedure TFormDemo.chkVertLinesClick(Sender: TObject);
-begin
-  FGrid.ShowVerticalLines := chkVertLines.Checked;
-end;
-
-procedure TFormDemo.chkHoverClick(Sender: TObject);
-begin
-  FGrid.HoverRowEnabled := chkHover.Checked;
-end;
-
-procedure TFormDemo.chkActiveBarClick(Sender: TObject);
-begin
-  FGrid.ShowActiveBar := chkActiveBar.Checked;
+  if Assigned(FGrid) then
+    FGrid.EmptyText := edtEmptyText.Text;
 end;
 
 end.

@@ -1,4 +1,4 @@
-program DemoDBGrid;
+﻿program DemoDBGrid;
 
 uses
   Vcl.Forms,
@@ -9,7 +9,7 @@ uses
 begin
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
-  Application.Title := 'FluiDBGrid4D - Interactive Demo';
+  Application.Title := 'FluiDBGrid4D - Demonstração Interativa';
   Application.CreateForm(TFormDemo, FormDemo);
   Application.Run;
 end.
