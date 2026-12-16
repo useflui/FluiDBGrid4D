@@ -186,6 +186,10 @@ end;
 
 ## 🖥️ Projeto Demo
 
+<p align="center">
+  <img src="assets/demo-preview.png" alt="Demonstração interativa do FluiDBGrid4D" width="820">
+</p>
+
 O repositório inclui um projeto de demonstração interativo standalone dentro da pasta [`demo/`](demo/) no padrão visual oficial FLUI (barra lateral `Configurações | Props` com logo FLUI e fonte **Google Sans**, painel de pré-visualização ao vivo em `#F8F8F8` e dataset `TClientDataSet` + `MidasLib` sem DLLs externas):
 
 - 15 registros simulados com código, cliente, e-mail, plano, status, valor monetário, vencimento e flag booleana `Ativo`.
