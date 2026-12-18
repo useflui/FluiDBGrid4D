@@ -284,7 +284,7 @@ begin
   FGrid.BorderWidth := 1;
   FGrid.HeaderHeight := 44;
   FGrid.RowHeight := 42;
-  FGrid.CellPaddingX := 14;
+  FGrid.CellPaddingX := 10;
   FGrid.ShowHorizontalLines := True;
   FGrid.ShowVerticalLines := False;
   FGrid.ZebraStriping := False;
@@ -306,6 +306,7 @@ begin
   ApplyPreviewTheme(False);
   SyncColorBoxesFromGrid;
   UpdateFooterStatus;
+  ActiveControl := FGrid;
 end;
 
 procedure TFormDemo.FormDestroy(Sender: TObject);
@@ -401,14 +402,14 @@ begin
   FGrid.Columns.BeginUpdate;
   try
     FGrid.Columns.Clear;
-    AddCol('Codigo',     'Código',     78,  taCenter);
-    AddCol('Cliente',    'Cliente',    180, taLeftJustify);
-    AddCol('Email',      'E-mail',     195, taLeftJustify);
-    AddCol('Plano',      'Plano',      105, taCenter);
-    AddCol('Status',     'Status',     112, taCenter);
-    AddCol('Valor',      'Valor',      110, taRightJustify);
-    AddCol('Vencimento', 'Vencimento', 102, taCenter);
-    AddCol('Ativo',      'Ativo',       68, taCenter);
+    AddCol('Codigo',     'Código',     86,  taCenter);
+    AddCol('Cliente',    'Cliente',    156, taLeftJustify);
+    AddCol('Email',      'E-mail',     172, taLeftJustify);
+    AddCol('Plano',      'Plano',      96,  taCenter);
+    AddCol('Status',     'Status',     102, taCenter);
+    AddCol('Valor',      'Valor',      96,  taRightJustify);
+    AddCol('Vencimento', 'Vencimento', 90,  taCenter);
+    AddCol('Ativo',      'Ativo',      60,  taCenter);
   finally
     FGrid.Columns.EndUpdate;
   end;

@@ -3,7 +3,7 @@ object FormDemo: TFormDemo
   Top = 0
   Caption = 'FluiDBGrid4D - Demonstra'#231#227'o'
   ClientHeight = 760
-  ClientWidth = 1260
+  ClientWidth = 1340
   Color = clWhite
   Font.Charset = DEFAULT_CHARSET
   Font.Color = 1775640
@@ -25,9 +25,9 @@ object FormDemo: TFormDemo
     Proportional = True
   end
   object lbTitleSettings: TLabel
-    Left = 198
+    Left = 192
     Top = 32
-    Width = 212
+    Width = 206
     Height = 28
     Caption = 'Configura'#231#245'es | Props'
     Font.Charset = DEFAULT_CHARSET
@@ -40,7 +40,7 @@ object FormDemo: TFormDemo
   object ScrollBox1: TScrollBox
     Left = 0
     Top = 96
-    Width = 430
+    Width = 410
     Height = 664
     Anchors = [akLeft, akTop, akBottom]
     BevelInner = bvNone
@@ -50,9 +50,9 @@ object FormDemo: TFormDemo
     ParentColor = False
     TabOrder = 0
     object gbThemeFrame: TGroupBox
-      Left = 14
+      Left = 12
       Top = 6
-      Width = 386
+      Width = 370
       Height = 142
       Caption = ' Tema e Moldura '
       TabOrder = 0
@@ -60,27 +60,27 @@ object FormDemo: TFormDemo
         Left = 14
         Top = 26
         Width = 34
-        Height = 16
+        Height = 18
         Caption = 'Tema:'
       end
       object lbRounding: TLabel
         Left = 14
         Top = 66
         Width = 132
-        Height = 16
+        Height = 18
         Caption = 'Arredondamento: 10px'
       end
       object lbBorderWidth: TLabel
         Left = 14
         Top = 104
         Width = 112
-        Height = 16
+        Height = 18
         Caption = 'Espessura borda: 1px'
       end
       object cbbTheme: TComboBox
         Left = 64
         Top = 22
-        Width = 304
+        Width = 290
         Height = 24
         Style = csDropDownList
         ItemIndex = 0
@@ -93,9 +93,9 @@ object FormDemo: TFormDemo
           'gtCustom (Personalizado)')
       end
       object tbarRounding: TTrackBar
-        Left = 160
+        Left = 156
         Top = 60
-        Width = 212
+        Width = 200
         Height = 30
         Max = 24
         Position = 10
@@ -105,9 +105,9 @@ object FormDemo: TFormDemo
         OnChange = tbarRoundingChange
       end
       object tbarBorderWidth: TTrackBar
-        Left = 160
+        Left = 156
         Top = 98
-        Width = 212
+        Width = 200
         Height = 30
         Max = 4
         Position = 1
@@ -118,9 +118,9 @@ object FormDemo: TFormDemo
       end
     end
     object gbMetrics: TGroupBox
-      Left = 14
+      Left = 12
       Top = 156
-      Width = 386
+      Width = 370
       Height = 140
       Caption = ' Dimens'#245'es e Espa'#231'amento '
       TabOrder = 1
@@ -128,27 +128,27 @@ object FormDemo: TFormDemo
         Left = 14
         Top = 28
         Width = 106
-        Height = 16
+        Height = 18
         Caption = 'Cabe'#231'alho: 44px'
       end
       object lbRowHeight: TLabel
         Left = 14
         Top = 66
         Width = 96
-        Height = 16
+        Height = 18
         Caption = 'Altura linha: 42px'
       end
       object lbCellPaddingX: TLabel
         Left = 14
         Top = 104
         Width = 110
-        Height = 16
-        Caption = 'Margem X: 14px'
+        Height = 18
+        Caption = 'Margem X: 10px'
       end
       object tbarHeaderHeight: TTrackBar
-        Left = 160
+        Left = 156
         Top = 22
-        Width = 212
+        Width = 200
         Height = 30
         Max = 64
         Min = 28
@@ -159,9 +159,9 @@ object FormDemo: TFormDemo
         OnChange = tbarHeaderHeightChange
       end
       object tbarRowHeight: TTrackBar
-        Left = 160
+        Left = 156
         Top = 60
-        Width = 212
+        Width = 200
         Height = 30
         Max = 64
         Min = 28
@@ -172,13 +172,13 @@ object FormDemo: TFormDemo
         OnChange = tbarRowHeightChange
       end
       object tbarCellPaddingX: TTrackBar
-        Left = 160
+        Left = 156
         Top = 98
-        Width = 212
+        Width = 200
         Height = 30
         Max = 28
         Min = 4
-        Position = 14
+        Position = 10
         TabOrder = 2
         ThumbLength = 16
         TickStyle = tsNone
@@ -186,9 +186,9 @@ object FormDemo: TFormDemo
       end
     end
     object gbColors: TGroupBox
-      Left = 14
+      Left = 12
       Top = 304
-      Width = 386
+      Width = 370
       Height = 138
       Caption = ' Cores Principais '
       TabOrder = 2
@@ -196,43 +196,43 @@ object FormDemo: TFormDemo
         Left = 14
         Top = 24
         Width = 76
-        Height = 16
+        Height = 18
         Caption = 'Cor da Borda'
       end
       object lblHeaderColor: TLabel
-        Left = 200
+        Left = 192
         Top = 24
         Width = 104
-        Height = 16
+        Height = 18
         Caption = 'Cor do Cabe'#231'alho'
       end
       object lblSelectedColor: TLabel
         Left = 14
         Top = 78
         Width = 104
-        Height = 16
+        Height = 18
         Caption = 'Linha Selecionada'
       end
       object lblActiveBarColor: TLabel
-        Left = 200
+        Left = 192
         Top = 78
         Width = 104
-        Height = 16
+        Height = 18
         Caption = 'Cor da Barra Ativa'
       end
       object cbBorderColor: TColorBox
         Left = 14
         Top = 44
-        Width = 170
+        Width = 164
         Height = 22
         Style = [cbStandardColors, cbExtendedColors, cbCustomColor]
         TabOrder = 0
         OnChange = ColorConfigChange
       end
       object cbHeaderColor: TColorBox
-        Left = 200
+        Left = 192
         Top = 44
-        Width = 170
+        Width = 164
         Height = 22
         Style = [cbStandardColors, cbExtendedColors, cbCustomColor]
         TabOrder = 1
@@ -241,16 +241,16 @@ object FormDemo: TFormDemo
       object cbSelectedColor: TColorBox
         Left = 14
         Top = 98
-        Width = 170
+        Width = 164
         Height = 22
         Style = [cbStandardColors, cbExtendedColors, cbCustomColor]
         TabOrder = 2
         OnChange = ColorConfigChange
       end
       object cbActiveBarColor: TColorBox
-        Left = 200
+        Left = 192
         Top = 98
-        Width = 170
+        Width = 164
         Height = 22
         Style = [cbStandardColors, cbExtendedColors, cbCustomColor]
         TabOrder = 3
@@ -258,16 +258,16 @@ object FormDemo: TFormDemo
       end
     end
     object gbFeatures: TGroupBox
-      Left = 14
+      Left = 12
       Top = 450
-      Width = 386
+      Width = 370
       Height = 198
       Caption = ' Recursos e Visualiza'#231#227'o '
       TabOrder = 3
       object chkZebra: TCheckBox
         Left = 14
         Top = 24
-        Width = 350
+        Width = 342
         Height = 20
         Caption = 'Listras zebradas (ZebraStriping)'
         TabOrder = 0
@@ -276,7 +276,7 @@ object FormDemo: TFormDemo
       object chkHorzLines: TCheckBox
         Left = 14
         Top = 48
-        Width = 350
+        Width = 342
         Height = 20
         Caption = 'Exibir linhas horizontais (ShowHorizontalLines)'
         Checked = True
@@ -287,7 +287,7 @@ object FormDemo: TFormDemo
       object chkVertLines: TCheckBox
         Left = 14
         Top = 72
-        Width = 350
+        Width = 342
         Height = 20
         Caption = 'Exibir linhas verticais (ShowVerticalLines)'
         TabOrder = 2
@@ -296,7 +296,7 @@ object FormDemo: TFormDemo
       object chkHover: TCheckBox
         Left = 14
         Top = 96
-        Width = 350
+        Width = 342
         Height = 20
         Caption = 'Destaque ao passar o mouse (HoverRowEnabled)'
         Checked = True
@@ -307,7 +307,7 @@ object FormDemo: TFormDemo
       object chkActiveBar: TCheckBox
         Left = 14
         Top = 120
-        Width = 350
+        Width = 342
         Height = 20
         Caption = 'Barra ativa lateral de 3px (ShowActiveBar)'
         Checked = True
@@ -318,7 +318,7 @@ object FormDemo: TFormDemo
       object chkSortable: TCheckBox
         Left = 14
         Top = 144
-        Width = 350
+        Width = 342
         Height = 20
         Caption = 'Ordena'#231#227'o clic'#225'vel no cabe'#231'alho (Sortable)'
         Checked = True
@@ -329,7 +329,7 @@ object FormDemo: TFormDemo
       object chkBoolCheck: TCheckBox
         Left = 14
         Top = 168
-        Width = 350
+        Width = 342
         Height = 20
         Caption = 'Campos booleanos como Checkbox GDI+'
         Checked = True
@@ -339,9 +339,9 @@ object FormDemo: TFormDemo
       end
     end
     object gbFilterEmpty: TGroupBox
-      Left = 14
+      Left = 12
       Top = 656
-      Width = 386
+      Width = 370
       Height = 142
       Caption = ' Filtro em Tempo Real e Estado Vazio '
       TabOrder = 4
@@ -349,36 +349,36 @@ object FormDemo: TFormDemo
         Left = 14
         Top = 24
         Width = 178
-        Height = 16
+        Height = 18
         Caption = 'Buscar (cliente, e-mail, plano, status):'
       end
       object lblEmptyText: TLabel
         Left = 14
         Top = 82
         Width = 148
-        Height = 16
+        Height = 18
         Caption = 'Texto de estado vazio (EmptyText):'
       end
       object edtSearch: TEdit
         Left = 14
         Top = 44
-        Width = 206
+        Width = 192
         Height = 24
         TabOrder = 0
         TextHint = 'Digite para filtrar...'
         OnChange = edtSearchChange
       end
       object btnClearSearch: TButton
-        Left = 226
+        Left = 212
         Top = 43
-        Width = 64
+        Width = 62
         Height = 26
         Caption = 'Limpar'
         TabOrder = 1
         OnClick = btnClearSearchClick
       end
       object btnTestEmpty: TButton
-        Left = 294
+        Left = 278
         Top = 43
         Width = 78
         Height = 26
@@ -389,7 +389,7 @@ object FormDemo: TFormDemo
       object edtEmptyText: TEdit
         Left = 14
         Top = 102
-        Width = 358
+        Width = 342
         Height = 24
         TabOrder = 3
         Text = 'Nenhum registro encontrado para o filtro informado'
@@ -398,9 +398,9 @@ object FormDemo: TFormDemo
     end
   end
   object pnlPreviewContainer: TPanel
-    Left = 430
+    Left = 410
     Top = 0
-    Width = 830
+    Width = 930
     Height = 760
     Anchors = [akLeft, akTop, akRight, akBottom]
     BevelOuter = bvNone
@@ -410,7 +410,7 @@ object FormDemo: TFormDemo
     object pnlPreviewTop: TPanel
       Left = 0
       Top = 0
-      Width = 830
+      Width = 930
       Height = 74
       Align = alTop
       BevelOuter = bvNone
@@ -420,8 +420,8 @@ object FormDemo: TFormDemo
       object lblPreviewTitle: TLabel
         Left = 24
         Top = 14
-        Width = 280
-        Height = 24
+        Width = 320
+        Height = 26
         Caption = 'Pr'#233'-visualiza'#231#227'o ao Vivo - TFluiDBGrid'
         Font.Charset = DEFAULT_CHARSET
         Font.Color = 1775640
@@ -434,7 +434,7 @@ object FormDemo: TFormDemo
         Left = 24
         Top = 42
         Width = 540
-        Height = 16
+        Height = 18
         Caption = 
           'Clique nos cabe'#231'alhos para ordenar, ou clique/pressione Espa'#231'o n' +
           'a coluna Ativo para alternar'
@@ -446,7 +446,7 @@ object FormDemo: TFormDemo
         ParentFont = False
       end
       object btnQuickTheme: TButton
-        Left = 690
+        Left = 790
         Top = 20
         Width = 116
         Height = 32
@@ -459,23 +459,23 @@ object FormDemo: TFormDemo
     object pnlGridHost: TPanel
       Left = 0
       Top = 74
-      Width = 830
-      Height = 646
+      Width = 930
+      Height = 644
       Align = alClient
       BevelOuter = bvNone
       Color = 16316664
       Padding.Left = 24
       Padding.Top = 6
       Padding.Right = 24
-      Padding.Bottom = 14
+      Padding.Bottom = 10
       ParentBackground = False
       TabOrder = 1
     end
     object pnlFooter: TPanel
       Left = 0
-      Top = 720
-      Width = 830
-      Height = 40
+      Top = 718
+      Width = 930
+      Height = 42
       Align = alBottom
       BevelOuter = bvNone
       Color = 16316664
@@ -484,15 +484,15 @@ object FormDemo: TFormDemo
       object lblStatus: TLabel
         Left = 24
         Top = 10
-        Width = 140
-        Height = 16
+        Width = 420
+        Height = 22
         Caption = 'Exibindo 15 registros'
       end
       object lblSortInfo: TLabel
-        Left = 560
+        Left = 620
         Top = 10
-        Width = 246
-        Height = 16
+        Width = 286
+        Height = 22
         Alignment = taRightJustify
         Anchors = [akTop, akRight]
         AutoSize = False
